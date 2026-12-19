@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>모임 멤버 랜덤 뽑기</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #e8f0ec;
+      color: #17352a;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    }
+    main {
+      width: 100%;
+      max-width: 440px;
+      padding: 36px 28px;
+      background: #fff;
+      border-radius: 16px;
+      text-align: center;
+    }
+    h1 { margin: 0 0 28px; font-size: 22px; }
+    #member { margin: 0; font-size: 44px; font-weight: 700; overflow-wrap: anywhere; }
+    #message { min-height: 26px; margin: 8px 0 28px; line-height: 1.6; }
+    button {
+      width: 100%;
+      padding: 14px;
+      border: 0;
+      border-radius: 10px;
+      background: #1c6b4c;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #15543b; }
+    button:focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+    button:disabled { opacity: .6; cursor: wait; }
+    h2 { margin: 28px 0 8px; font-size: 14px; text-align: left; }
+    pre {
+      margin: 0 0 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #f1f5f3;
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: left;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    a { color: #1c6b4c; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>모임 멤버 랜덤 뽑기</h1>
+    <div aria-live="polite">
+      <p id="member">?</p>
+      <p id="message">버튼을 눌러 한 명을 뽑아보세요.</p>
+    </div>
+    <button id="pick" type="button">멤버 뽑기</button>
+
+    <h2>API가 보내준 JSON</h2>
+    <pre id="json">아직 요청하지 않았습니다.</pre>
+    <a href="/api/fortune" target="_blank">API 주소 직접 열기</a>
+  </main>
+
+  <script>
+    const button = document.getElementById("pick");
+    const memberText = document.getElementById("member");
+    const messageText = document.getElementById("message");
+    const jsonText = document.getElementById("json");
+
+    async function pickMember() {
+      button.disabled = true;
+      try {
+        // 내가 만든 API에 요청을 보내고, 응답을 JSON으로 읽습니다.
+        const response = await fetch("/api/fortune");
+        if (!response.ok) throw new Error("상태 코드 " + response.status);
+        const data = await response.json();
+
+        memberText.textContent = data.member;
+        messageText.textContent = data.message;
+        jsonText.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        memberText.textContent = "?";
+        messageText.textContent = "API를 불러오지 못했습니다. 잠시 후 다시 눌러주세요.";
+        jsonText.textContent = String(error);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    button.addEventListener("click", pickMember);
+  </script>
+</body>
+</html>
